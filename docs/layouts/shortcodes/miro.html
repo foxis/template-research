@@ -1,0 +1,15 @@
+{{ $board := .Get "board" }}
+{{ $width := .Get "width" | default "768" }}
+{{ $height := .Get "height" | default "432" }}
+
+<div class="miro-embed" style="margin: 20px 0;">
+  <iframe 
+    width="{{ $width }}" 
+    height="{{ $height }}" 
+    src="https://miro.com/app/embed/{{ $board }}" 
+    frameborder="0" 
+    scrolling="no" 
+    allowfullscreen>
+  </iframe>
+</div>
+

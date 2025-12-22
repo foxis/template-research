@@ -1,0 +1,78 @@
+/* Content Width Controls */
+
+/* Default is mid width */
+.main {
+    max-width: 1024px;
+}
+
+/* Narrow width */
+body.width-narrow .main {
+    max-width: 720px;
+}
+
+/* Wide width - full screen */
+body.width-wide .main {
+    max-width: 100%;
+    padding-left: 2rem;
+    padding-right: 2rem;
+}
+
+/* Width toggle button in header */
+#width-toggle {
+    display: inline-block;
+    vertical-align: middle;
+    cursor: pointer;
+    padding: 0;
+    margin: 0;
+    background: transparent;
+    border: none;
+}
+
+#width-toggle svg {
+    display: none;
+    vertical-align: middle;
+}
+
+/* Show appropriate icon based on current width */
+body:not(.width-narrow):not(.width-wide) #width-toggle #width-mid {
+    display: inline-block;
+}
+
+body.width-narrow #width-toggle #width-narrow {
+    display: inline-block;
+}
+
+body.width-wide #width-toggle #width-wide {
+    display: inline-block;
+}
+
+/* Adjust TOC for wide layouts */
+body.width-wide .toc {
+    max-width: 300px;
+}
+
+body.width-mid .toc {
+    max-width: 250px;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    body.width-wide .main,
+    body.width-mid .main {
+        max-width: 100%;
+        padding-left: 1rem;
+        padding-right: 1rem;
+    }
+    
+    .width-toggle {
+        bottom: 10px;
+        right: 10px;
+        padding: 0.25rem;
+    }
+    
+    .width-toggle button {
+        padding: 0.35rem 0.5rem;
+        font-size: 0.75rem;
+    }
+}
+

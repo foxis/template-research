@@ -1,0 +1,92 @@
+{{- /* 
+  Partial: related-snippets.html
+  Automatically generates a list of related snippets in the same category
+  Usage: 
+    {{ partial "related-snippets.html" . }}
+    {{ partial "related-snippets.html" (dict "Page" . "heading" "Related Snippets" "excludeCurrent" true) }}
+*/ -}}
+
+{{- $currentPage := . }}
+{{- $heading := "Related Snippets" }}
+{{- $excludeCurrent := true }}
+
+{{- /* Support dict parameters */ -}}
+{{- if reflect.IsMap . }}
+  {{- $currentPage = .Page }}
+  {{- with .heading }}{{ $heading = . }}{{ end }}
+  {{- if isset . "excludeCurrent" }}{{ $excludeCurrent = .excludeCurrent }}{{ end }}
+{{- end }}
+
+{{- $currentDir := "" }}
+{{- if $currentPage.File }}
+  {{- $currentDir = path.Dir $currentPage.File.Path }}
+{{- end }}
+
+{{- /* Get all pages in the same directory (same category) */ -}}
+{{- $relatedPages := slice }}
+{{- if $currentDir }}
+  {{- range where $currentPage.Site.RegularPages "Section" $currentPage.Section }}
+    {{- if .File }}
+      {{- $pageDir := path.Dir .File.Path }}
+      {{- $shouldInclude := eq $pageDir $currentDir }}
+      {{- if $excludeCurrent }}
+        {{- $shouldInclude = and $shouldInclude (ne .File.Path $currentPage.File.Path) }}
+      {{- end }}
+      {{- if $shouldInclude }}
+        {{- $relatedPages = $relatedPages | append . }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- else }}
+  {{- /* Fallback: use parent section if File.Path not available */ -}}
+  {{- $currentSection := $currentPage.Parent }}
+  {{- if not $currentSection }}
+    {{- $currentSection = $currentPage.CurrentSection }}
+  {{- end }}
+  {{- if $currentSection }}
+    {{- range $currentSection.RegularPages }}
+      {{- $shouldInclude := true }}
+      {{- if $excludeCurrent }}
+        {{- $shouldInclude = ne .RelPermalink $currentPage.RelPermalink }}
+      {{- end }}
+      {{- if $shouldInclude }}
+        {{- $relatedPages = $relatedPages | append . }}
+      {{- end }}
+    {{- end }}
+  {{- end }}
+{{- end }}
+
+{{- /* Remove duplicates by using a map */ -}}
+{{- $uniquePages := slice }}
+{{- $seen := dict }}
+{{- range $relatedPages }}
+  {{- $pageKey := .RelPermalink }}
+  {{- if .File }}
+    {{- $pageKey = .File.Path }}
+  {{- end }}
+  {{- if not (isset $seen $pageKey) }}
+    {{- $uniquePages = $uniquePages | append . }}
+    {{- $seen = merge $seen (dict $pageKey true) }}
+  {{- end }}
+{{- end }}
+
+{{- if gt (len $uniquePages) 0 }}
+<div class="post-content">
+  <h2>{{ $heading }}</h2>
+  <ul>
+    {{- range $uniquePages.ByTitle }}
+    <li>
+      <a href="{{ .RelPermalink }}" title="{{ .Title }}">{{ .Title }}</a>
+      {{- $desc := "" }}
+      {{- with .Params.description }}
+        {{- $desc = . }}
+      {{- else }}
+        {{- $desc = .Summary | plainify | truncate 80 }}
+      {{- end }}
+      {{- if $desc }}<br><small>{{ $desc }}</small>{{ end }}
+    </li>
+    {{- end }}
+  </ul>
+</div>
+{{- end }}
+

@@ -1,0 +1,148 @@
+<!-- Custom CSS -->
+<link rel="stylesheet" href="/css/custom.css">
+
+<!-- Diagram rendering libraries - loaded on all pages -->
+<!-- Mermaid -->
+<script src="https://cdn.jsdelivr.net/npm/mermaid@11.10.0/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({ 
+    startOnLoad: false,
+    theme: 'default',
+    securityLevel: 'loose',
+    flowchart: { useMaxWidth: true },
+    classDiagram: { useMaxWidth: true },
+    logLevel: 'error'
+  });
+  
+  // Initialize Mermaid from data attributes to prevent HTML parsing issues
+  document.addEventListener('DOMContentLoaded', function() {
+    const mermaidElements = document.querySelectorAll('.mermaid[data-mermaid-content]');
+    
+    mermaidElements.forEach((el) => {
+      const content = el.getAttribute('data-mermaid-content');
+      if (content) {
+        // Decode HTML entities and set as textContent (not innerHTML)
+        const textarea = document.createElement('textarea');
+        textarea.innerHTML = content;
+        el.textContent = textarea.value;
+        el.removeAttribute('data-mermaid-content');
+      }
+    });
+    
+    // Render Mermaid diagrams
+    mermaid.run();
+  });
+</script>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.0.1/dist/chart.umd.min.js"></script>
+
+<!-- Viz.js for Graphviz -->
+<script src="https://cdn.jsdelivr.net/npm/viz.js@2.1.2/viz.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/viz.js@2.1.2/full.render.js"></script>
+
+<!-- WaveDrom -->
+<script src="https://cdn.jsdelivr.net/npm/wavedrom@2.9.1/skins/default.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/wavedrom@2.9.1/wavedrom.min.js"></script>
+
+<!-- P5.js -->
+<script src="https://cdn.jsdelivr.net/npm/p5@1.5.0/lib/p5.min.js"></script>
+
+<!-- KaTeX for Math Rendering -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css" integrity="sha384-n8MVd4RsNIU0tAv4ct0nTaAbDJwPJzDEaqSD1odI+WdtXRGWt2kTvGFasHpSy3SV" crossorigin="anonymous">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js" integrity="sha384-XjKyOOlGwcjNTAIQHIpgOno0Hl1YQqzUOEleOLALmuqehneUG+vnGctmUb0ZY0l8" crossorigin="anonymous"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js" integrity="sha384-+VBxd3r6XgURycqtZ117nYw44OOcIax56Z4dCRWbxyPt0Koah1uHoK0o4+/RRE05" crossorigin="anonymous"
+    onload="
+        // IMPORTANT: Protect Mermaid blocks from KaTeX processing
+        // Save Mermaid blocks and replace with placeholders before DOM manipulation
+        const mermaidPlaceholders = new Map();
+        document.querySelectorAll('.mermaid, .mermaid[data-mermaid-content]').forEach((el, idx) => {
+            const placeholderId = 'mermaid-ph-' + idx;
+            const placeholder = document.createElement('div');
+            placeholder.id = placeholderId;
+            placeholder.className = 'mermaid-placeholder';
+            placeholder.style.display = 'none';
+            mermaidPlaceholders.set(placeholderId, el.outerHTML);
+            if (el.parentNode) {
+                el.parentNode.replaceChild(placeholder, el);
+            }
+        });
+        
+        // Now do KaTeX processing on the modified DOM (Mermaid blocks are protected)
+        document.body.innerHTML = document.body.innerHTML
+            // Fix display math blocks ($$...$$)
+            .replace(/(\$\$[\s\S]*?\$\$)/g, function(match) {
+                return match.replace(/<\/?em>/g, '_')
+                           .replace(/<\/?strong>/g, '**');
+            })
+            // Fix inline math ($...$) - negative lookbehind/ahead to avoid matching $$
+            // Also skip if preceded by backslash (escaped dollar sign)
+            .replace(/(?<!\\\\)(?<!\$)\$(?!\$)([^\$\n]+?)\$(?!\$)/g, function(match, content) {
+                // Skip if content looks like plain text (no LaTeX commands or special chars)
+                if (!/[\\\\{}^_]/.test(content)) {
+                    return match; // Leave it alone, probably not math
+                }
+                return '$' + content.replace(/<\/?em>/g, '_')
+                                   .replace(/<\/?strong>/g, '**') + '$';
+            });
+        
+        // Restore Mermaid blocks
+        mermaidPlaceholders.forEach((html, id) => {
+            const placeholder = document.getElementById(id);
+            if (placeholder && placeholder.parentNode) {
+                placeholder.outerHTML = html;
+            }
+        });
+        
+        renderMathInElement(document.body, {
+            delimiters: [
+                {left: '$$', right: '$$', display: true},
+                {left: '$', right: '$', display: false},
+                {left: '\\[', right: '\\]', display: true},
+                {left: '\\(', right: '\\)', display: false}
+            ],
+            throwOnError: false,
+            ignoredClasses: ['mermaid']
+        });
+    "></script>
+
+<!-- Initialize diagram renderers after page load -->
+<script>
+  window.addEventListener("load", (event) => {
+    // WaveDrom
+    if (typeof WaveDrom !== 'undefined') {
+      WaveDrom.ProcessAll();
+    }
+    
+    // Chart.js
+    const chartPrefix = "codeblock-chart";
+    var chartIndex = 0;
+    Array.prototype.forEach.call(document.querySelectorAll("[class^=" + chartPrefix + "]"), function (x) {
+      x.style.display = 'none';
+      var canvas = document.createElement('canvas');
+      canvas.height = 200;
+      canvas.style.height = 200;
+      canvas.id = 'myChart' + chartIndex;
+      var source = JSON.parse(x.innerText);
+      x.parentNode.insertBefore(canvas, x);
+      var ctx = canvas.getContext('2d');
+      var myChart = new Chart(ctx, source);
+      chartIndex += 1;
+    });
+    
+    // Graphviz
+    if (typeof Viz !== 'undefined') {
+      var vizPrefix = "codeblock-viz-dot";
+      Array.prototype.forEach.call(document.querySelectorAll("[class^=" + vizPrefix + "]"), function (x) {
+        x.style.display = 'none';
+        var viz = new Viz();
+        viz.renderSVGElement(x.innerText)
+          .then(function (element) {
+            element.style.width = "100%";
+            x.parentNode.insertBefore(element, x);
+          });
+      });
+    }
+  });
+</script>
+

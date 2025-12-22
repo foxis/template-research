@@ -1,0 +1,72 @@
+baseURL = 'http://localhost:1313/'
+languageCode = 'en-us'
+title = 'Research Documentation'
+theme = 'PaperMod'
+
+[params]
+  defaultTheme = "auto"
+  ShowBreadCrumbs = true
+  ShowPostNavLinks = true
+  ShowCodeCopyButtons = true
+  ShowReadingTime = true
+  ShowShareButtons = false
+  ShowToc = true
+  TocOpen = true
+  
+  # Breadcrumb configuration
+  ShowBreadCrumbsInHome = true
+  
+  [params.homeInfoParams]
+    Title = "Research Documentation"
+    Content = "Single-project research documentation with topics, logs, discoveries, and code snippets"
+
+# Enable Mermaid, GoAT, and other diagram support
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = true
+  [markup.highlight]
+    codeFences = true
+    guessSyntax = true
+    lineNos = false
+    style = "monokai"
+
+[outputs]
+  home = ["HTML", "RSS", "JSON"]
+
+[menu]
+  [[menu.main]]
+    identifier = "topics"
+    name = "Topics"
+    url = "/topics/"
+    weight = 10
+  [[menu.main]]
+    identifier = "discoveries"
+    name = "Discoveries"
+    url = "/discoveries/"
+    weight = 20
+  [[menu.main]]
+    identifier = "snippets"
+    name = "Snippets"
+    url = "/snippets/"
+    weight = 30
+  [[menu.main]]
+    identifier = "tags"
+    name = "Tags"
+    url = "/tags/"
+    weight = 45
+  [[menu.main]]
+    identifier = "search"
+    name = "Search"
+    url = "/search/"
+    weight = 50
+
+[params.fuseOpts]
+  isCaseSensitive = false
+  shouldSort = true
+  location = 0
+  distance = 1000
+  threshold = 0.4
+  minMatchCharLength = 0
+  keys = ["title", "permalink", "summary", "content"]
+
